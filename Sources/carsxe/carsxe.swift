@@ -310,36 +310,4 @@ public final class CarsXE {
         let url = try buildURL(endpoint: "v1/ymm-options", params: params)
         return try await fetch(url: url)
     }
-
-    /// Get registered owner(s) by VIN
-    /// Required: vin
-    /// Optional: include
-    public func ownershipVin(_ params: [String: String]) async throws -> [String: Any] {
-        let url = try buildURL(endpoint: "v1/ownership/vin", params: params)
-        return try await fetch(url: url)
-    }
-
-    /// Get contact details by person name and address
-    /// Required: first_name, last_name, address, zip
-    /// Optional: include
-    public func ownershipPerson(_ params: [String: String]) async throws -> [String: Any] {
-        let url = try buildURL(endpoint: "v1/ownership/person", params: params)
-        return try await fetch(url: url)
-    }
-
-    /// Get residents by street address
-    /// Required: address, zip
-    /// Optional: include, variant
-    public func ownershipAddress(_ params: [String: String]) async throws -> [String: Any] {
-        let url = try buildURL(endpoint: "v1/ownership/address", params: params)
-        return try await fetch(url: url)
-    }
-
-    /// Search people by ZIP code
-    /// Required: zip
-    /// Optional: gender, min_age, max_age, income, page, limit, include, variant
-    public func ownershipZip(_ params: [String: String]) async throws -> [String: Any] {
-        let url = try buildURL(endpoint: "v1/ownership/zip", params: params)
-        return try await fetch(url: url)
-    }
 }

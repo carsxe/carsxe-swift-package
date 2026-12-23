@@ -116,24 +116,4 @@ public struct APIEndpoints {
         required: [],
         optional: ["dimension", "year", "make", "model", "trim"]
     )
-
-    public static let ownershipVin = EndpointParams(
-        required: ["vin"],
-        optional: ["include"]
-    )
-
-    public static let ownershipPerson = EndpointParams(
-        required: ["first_name", "last_name", "address", "zip"],
-        optional: ["include"]
-    )
-
-    public static let ownershipAddress = EndpointParams(
-        required: ["address", "zip"],
-        optional: ["include", "variant"]
-    )
-
-    public static let ownershipZip = EndpointParams(
-        required: ["zip"],
-        optional: ["gender", "min_age", "max_age", "income", "page", "limit", "include", "variant"]
-    )
 }
