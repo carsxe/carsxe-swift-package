@@ -83,6 +83,28 @@ public final class CarsXE {
         #endif
     }
 
+    /// Rebuild a transport error without its URL-bearing `userInfo`, which contains the API key.
+    private func sanitized(_ error: Error) -> Error {
+        var comps = URLComponents()
+        comps.queryItems = [URLQueryItem(name: "", value: apiKey)]
+        let unreserved = CharacterSet(charactersIn: "-._~").union(.alphanumerics)
+        let keyForms = [
+            comps.percentEncodedQuery.map { String($0.dropFirst()) },
+            apiKey.addingPercentEncoding(withAllowedCharacters: unreserved),
+            apiKey,
+        ]
+        let description = keyForms.compactMap { $0 }.filter { !$0.isEmpty }.reduce(error.localizedDescription) {
+            $0.replacingOccurrences(of: $1, with: "[REDACTED]", options: .caseInsensitive)
+        }
+        let userInfo = [NSLocalizedDescriptionKey: description]
+
+        if let urlError = error as? URLError {
+            return URLError(urlError.code, userInfo: userInfo)
+        }
+        let nsError = error as NSError
+        return NSError(domain: nsError.domain, code: nsError.code, userInfo: userInfo)
+    }
+
     private func perform(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
@@ -91,7 +113,7 @@ public final class CarsXE {
         } catch let error as CarsXEError {
             throw error
         } catch {
-            throw CarsXEError.networkError(error)
+            throw CarsXEError.networkError(sanitized(error))
         }
 
         guard let http = response as? HTTPURLResponse else {
