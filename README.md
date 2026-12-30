@@ -391,11 +391,292 @@ let variants = try await carsxe.ymmOptions([
 
 ---
 
+> **Version note:** The 14 methods below, from `recallsCampaigns` to `watchlistEvents`, need the next release after 2.0.1. With 2.0.1 and earlier, code that calls them does not compile.
+
+### recallsCampaigns — Look up a manufacturer [recall campaign](https://carsxe.com/recalls-campaigns) code
+
+`GET /v1/recalls-campaigns`
+
+Required:
+
+- `make`
+- `code`
+
+Example:
+
+```swift
+let campaign = try await carsxe.recallsCampaigns(["make": "volkswagen", "code": "37M2"])
+```
+
+---
+
+### recallsCampaignsBulk — Look up 1 to 100 [recall campaign](https://carsxe.com/recalls-campaigns) codes for one make
+
+`POST /v1/recalls-campaigns/bulk`
+
+Required:
+
+- `make`
+- `codes` (array of 1 to 100 codes)
+
+Example:
+
+```swift
+let campaigns = try await carsxe.recallsCampaignsBulk(["make": "volkswagen", "codes": ["37M2", "37M3"]])
+```
+
+---
+
+### vehicleDimensions — Get measurements, parking category and weight class
+
+`GET /v1/vehicle/dimensions`
+
+Required (exactly one set):
+
+- `vin`
+- or `plate` and `state` (US)
+- or `year`, `make`, `model` and `trim`
+
+Example:
+
+```swift
+let dimensions = try await carsxe.vehicleDimensions(["vin": "3TMKB5FNXRM012539"])
+```
+
+---
+
+### vehicleClassify — Get the same dimensions data from a photo of one US plate
+
+`POST /v1/vehicle/classify`
+
+Required:
+
+- `imageUrl` (string, public image URL)
+
+Example:
+
+```swift
+let classified = try await carsxe.vehicleClassify(imageUrl: "https://example.com/us-plate.jpg")
+```
+
+---
+
+### vehicleTco — Project the [total cost of ownership](https://carsxe.com/vehicle-tco)
+
+`GET /v1/vehicle/tco`
+
+Available on request.
+
+Required:
+
+- `vin`
+- `zip`
+- `annual_miles` (numeric string)
+
+Optional:
+
+- `years` (numeric string)
+
+Example:
+
+```swift
+let tco = try await carsxe.vehicleTco([
+    "vin": "4T1BF1FK6HU280187",
+    "zip": "20878",
+    "annual_miles": "12000"
+])
+```
+
+---
+
+### collateralScore — Score vehicle collateral risk for lenders
+
+`POST /v1/vehicle/collateral-score`
+
+Available on request.
+
+Required:
+
+- `vin`
+- `mileage`
+- `zip` (string, to keep leading zeros)
+
+Optional:
+
+- `loan_term_months`
+
+Example:
+
+```swift
+let loan: [String: Any] = [
+    "vin": "3TMKB5FNXRM012539",
+    "mileage": 42000,
+    "zip": "20878",
+    "loan_term_months": 48
+]
+let score = try await carsxe.collateralScore(loan)
+```
+
+---
+
+### collateralScoreBatchSubmit — Score 1 to 500 vehicles in one batch
+
+`POST /v1/vehicle/collateral-score/batch`
+
+Available on request.
+
+Required:
+
+- `vehicles` (array of dictionaries with the `collateralScore` parameters)
+
+Optional:
+
+- `webhook_url`
+
+Example:
+
+```swift
+let scoreBatch = try await carsxe.collateralScoreBatchSubmit(["vehicles": [loan]])
+```
+
+---
+
+### collateralScoreBatchStatus — Get batch progress and results
+
+`GET /v1/vehicle/collateral-score/batch`
+
+Available on request.
+
+Required:
+
+- `batchId` (the `batch_id` from `collateralScoreBatchSubmit`)
+
+Example:
+
+```swift
+if let batchId = scoreBatch["batch_id"] as? String {
+    let scoreResults = try await carsxe.collateralScoreBatchStatus(batchId)
+}
+```
+
+---
+
+### watchlistRegister — Monitor 1 to 25 VINs and get webhooks for recall and value changes
+
+`POST /v1/watchlist/register`
+
+VIN Watchlist requires credit billing. Store the `webhook_secret` returned for each VIN. You need it to verify webhooks.
+
+Required:
+
+- `vins` (array of 1 to 25 VINs)
+- `events` (array of `recall_new`, `recall_remedy_available`, `value_shift`)
+- `webhook_url`
+
+Optional:
+
+- `value_alert` (dictionary with `interval_days`, `threshold_percent`, `comparison_days`; only with `value_shift`)
+- `metadata` (dictionary)
+
+Example:
+
+```swift
+let registered = try await carsxe.watchlistRegister([
+    "vins": ["1HGCV1F34LA000001"],
+    "events": ["recall_new", "recall_remedy_available", "value_shift"],
+    "webhook_url": "https://example.com/webhooks/carsxe-watchlist",
+    "value_alert": ["interval_days": 7, "threshold_percent": 8, "comparison_days": 30]
+])
+```
+
+---
+
+### watchlistUnregister — Stop monitoring 1 to 25 VINs
+
+`DELETE /v1/watchlist/unregister`
+
+Required:
+
+- `vins` (array of 1 to 25 VINs)
+
+Example:
+
+```swift
+let unregistered = try await carsxe.watchlistUnregister(["vins": ["1HGCV1F34LA000001"]])
+```
+
+---
+
+### watchlist — List monitored VINs
+
+`GET /v1/watchlist`
+
+Optional:
+
+- `limit` (numeric string)
+- `cursor` (the `next_cursor` of the previous page)
+
+Example:
+
+```swift
+let watched = try await carsxe.watchlist(["limit": "25"])
+```
+
+---
+
+### watchlistDashboard — Get a summary of the monitored fleet
+
+`GET /v1/watchlist/dashboard`
+
+No parameters.
+
+Example:
+
+```swift
+let fleet = try await carsxe.watchlistDashboard()
+```
+
+---
+
+### watchlistTest — Send a test webhook event for a registered VIN
+
+`POST /v1/watchlist/test`
+
+Required:
+
+- `vin`
+
+Example:
+
+```swift
+let testEvent = try await carsxe.watchlistTest(["vin": "1HGCV1F34LA000001"])
+```
+
+---
+
+### watchlistEvents — List webhook events and delivery status
+
+`GET /v1/watchlist/events`
+
+Optional:
+
+- `limit` (numeric string)
+- `cursor` (the `next_cursor` of the previous page)
+
+Example:
+
+```swift
+let events = try await carsxe.watchlistEvents(["limit": "25"])
+```
+
+---
+
 ## Notes & Best Practices
 
 - Parameter requirements: Each endpoint requires specific parameters—see the Required/Optional fields above.
 - Return values: JSON endpoints return Swift dictionaries (`[String: Any]`). `getBulkRecallBatchDownloadUrl` is a sync URL builder (`throws` → `String`). `downloadBulkRecallBatch` is `async throws` and returns CSV text.
 - Error handling: Use do/catch with `try await` to handle errors from the API wrapper.
+- API key: It is sent in the request URL. Error messages never contain the request URL or the key. `getBulkRecallBatchDownloadUrl` returns a URL that contains your key, so do not log or share it.
 - Concurrency: HTTP methods use Swift concurrency (`URLSession.data(for:)` on Apple platforms). Call them from an async context — they no longer block a thread with a semaphore.
 - Serialization: If you need to pass results between threads/tasks, consider serializing to Data (JSON) or decoding into Codable types before dispatching.
 - More info: For advanced usage and full details, visit the [official API documentation](https://docs.carsxe.com).

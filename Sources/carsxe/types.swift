@@ -116,4 +116,68 @@ public struct APIEndpoints {
         required: [],
         optional: ["dimension", "year", "make", "model", "trim"]
     )
+
+    public static let recallsCampaigns = EndpointParams(
+        required: ["make", "code"]
+    )
+
+    public static let recallsCampaignsBulk = EndpointParams(
+        required: ["make", "codes"]
+    )
+
+    /// Exactly one of vin; plate and state; or year, make, model and trim is required.
+    public static let vehicleDimensions = EndpointParams(
+        required: [],
+        optional: ["vin", "plate", "state", "year", "make", "model", "trim"]
+    )
+
+    public static let vehicleClassify = EndpointParams(
+        required: ["upload_url"]
+    )
+
+    public static let vehicleTco = EndpointParams(
+        required: ["vin", "zip", "annual_miles"],
+        optional: ["years"]
+    )
+
+    public static let collateralScore = EndpointParams(
+        required: ["vin", "mileage", "zip"],
+        optional: ["loan_term_months"]
+    )
+
+    public static let collateralScoreBatchSubmit = EndpointParams(
+        required: ["vehicles"],
+        optional: ["webhook_url"]
+    )
+
+    public static let collateralScoreBatchStatus = EndpointParams(
+        required: ["batch_id"]
+    )
+
+    public static let watchlist = EndpointParams(
+        required: [],
+        optional: ["limit", "cursor"]
+    )
+
+    public static let watchlistRegister = EndpointParams(
+        required: ["vins", "events", "webhook_url"],
+        optional: ["metadata", "value_alert"]
+    )
+
+    public static let watchlistUnregister = EndpointParams(
+        required: ["vins"]
+    )
+
+    public static let watchlistDashboard = EndpointParams(
+        required: []
+    )
+
+    public static let watchlistTest = EndpointParams(
+        required: ["vin"]
+    )
+
+    public static let watchlistEvents = EndpointParams(
+        required: [],
+        optional: ["limit", "cursor"]
+    )
 }
