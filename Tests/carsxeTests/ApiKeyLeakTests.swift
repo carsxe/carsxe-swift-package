@@ -12,11 +12,12 @@ final class ApiKeyLeakTests: XCTestCase {
     private var keyForms: [String] { [key, encodedKey, "fake+key/1%3D2%263%204%2541", "fake+key/1=2&3 4A"] }
     private var requestUrl: String { "https://api.carsxe.com/specs?key=\(encodedKey)&source=swift" }
 
-    /// Send a GET, POST and DELETE, and return the errors.
+    /// Send GET, POST and DELETE requests, and return the errors.
     private func errors(for reply: MockURLProtocol.Reply, line: UInt = #line) async -> [CarsXE.CarsXEError] {
         let client = MockURLProtocol.client(apiKey: key, reply: reply)
         let calls: [() async throws -> Any] = [
             { try await client.specs(["vin": "VIN"]) },
+            { try await client.marketValueV1(["vin": "VIN"]) },
             { try await client.watchlistTest(["vin": "VIN"]) },
             { try await client.watchlistUnregister(["vins": ["VIN"]]) },
             { try await client.downloadBulkRecallBatch("b1") },
@@ -31,8 +32,8 @@ final class ApiKeyLeakTests: XCTestCase {
                 XCTFail("Unexpected error type", line: line)
             }
         }
-        XCTAssertEqual(MockURLProtocol.sent.map(\.method), ["GET", "POST", "DELETE", "GET"], line: line)
-        XCTAssertEqual(MockURLProtocol.sent.map { $0.query["key"] }, Array(repeating: encodedKey, count: 4), line: line)
+        XCTAssertEqual(MockURLProtocol.sent.map(\.method), ["GET", "GET", "POST", "DELETE", "GET"], line: line)
+        XCTAssertEqual(MockURLProtocol.sent.map { $0.query["key"] }, Array(repeating: encodedKey, count: 5), line: line)
         return errors
     }
 
@@ -78,7 +79,7 @@ final class ApiKeyLeakTests: XCTestCase {
         ]
         for failure in failures {
             let errors = await errors(for: .failure(failure))
-            XCTAssertEqual(errors.count, 4)
+            XCTAssertEqual(errors.count, 5)
             for error in errors {
                 assertNoLeak(error)
                 guard case .networkError(let inner) = error else {
@@ -96,7 +97,7 @@ final class ApiKeyLeakTests: XCTestCase {
     func testUnauthorized() async {
         let body = #"{"message":"Invalid key \#(key)","key":"\#(encodedKey)"}"#
         let errors = await errors(for: .response(status: 401, body: body))
-        XCTAssertEqual(errors.count, 4)
+        XCTAssertEqual(errors.count, 5)
         for error in errors {
             assertNoLeak(error)
             guard case .httpError(401, let data?) = error else {
@@ -121,7 +122,7 @@ final class ApiKeyLeakTests: XCTestCase {
     func testInvalidJson() async {
         let errors = await errors(for: .response(status: 200, body: "<html>\(requestUrl) \(key)</html>"))
         // The CSV download returns text, so it does not fail.
-        XCTAssertEqual(errors.count, 3)
+        XCTAssertEqual(errors.count, 4)
         for error in errors {
             assertNoLeak(error)
             guard case .jsonDecodingError = error else {
@@ -147,7 +148,7 @@ final class ApiKeyLeakTests: XCTestCase {
         let reply = MockURLProtocol.Reply.redirect(to: target)
         #endif
         let errors = await errors(for: reply)
-        XCTAssertEqual(errors.count, 4)
+        XCTAssertEqual(errors.count, 5)
         for error in errors {
             assertNoLeak(error)
             guard case .networkError = error else {
@@ -160,7 +161,7 @@ final class ApiKeyLeakTests: XCTestCase {
     func testRedirectThatIsNotFollowed() async {
         let headers = ["Location": requestUrl]
         let errors = await errors(for: .response(status: 302, body: "Moved to /\(encodedKey)", headers: headers))
-        XCTAssertEqual(errors.count, 4)
+        XCTAssertEqual(errors.count, 5)
         for error in errors {
             assertNoLeak(error)
             guard case .httpError(302, _) = error else {

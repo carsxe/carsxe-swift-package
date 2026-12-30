@@ -1,7 +1,7 @@
 import XCTest
 @testable import carsxe
 
-/// Checks the request that each vehicle, campaign and watchlist method sends.
+/// Checks the request that each market value, vehicle, campaign and watchlist method sends.
 final class EndpointTests: XCTestCase {
     private typealias Call = (CarsXE) async throws -> [String: Any]
 
@@ -39,6 +39,20 @@ final class EndpointTests: XCTestCase {
 
     private func sortedJSON(_ value: Any) throws -> String {
         String(decoding: try JSONSerialization.data(withJSONObject: value, options: .sortedKeys), as: UTF8.self)
+    }
+
+    func testMarketValue() async throws {
+        let params = ["vin": "VIN", "state": "CA"]
+        try await assertSends("GET", "/v2/marketvalue", query: params) { try await $0.marketValue(params) }
+    }
+
+    func testMarketValueV1() async throws {
+        try await assertSends("GET", "/marketvalue", query: ["vin": "VIN"]) { try await $0.marketValueV1(["vin": "VIN"]) }
+        // The API can answer with JSON when XML was requested. It ignores the case of format.
+        for format in ["json", "xml", "XML"] {
+            let params = ["vin": "VIN", "format": format]
+            try await assertSends("GET", "/marketvalue", query: params) { try await $0.marketValueV1(params) }
+        }
     }
 
     func testRecallsCampaigns() async throws {
@@ -138,6 +152,7 @@ final class EndpointTests: XCTestCase {
         let campaign = ["make": "volkswagen", "code": "37M2"]
         let tco = ["vin": "VIN", "zip": "01234", "annual_miles": "12000"]
         let cases: [(params: [String: Any], required: [String], call: (CarsXE, [String: Any]) async throws -> [String: Any])] = [
+            (["vin": "VIN"], ["vin"], { try await $0.marketValueV1($1 as! [String: String]) }),
             (campaign, ["make", "code"], { try await $0.recallsCampaigns($1 as! [String: String]) }),
             (["make": "volkswagen", "codes": ["37M2"]], ["make", "codes"], { try await $0.recallsCampaignsBulk($1) }),
             (tco, ["vin", "zip", "annual_miles"], { try await $0.vehicleTco($1 as! [String: String]) }),

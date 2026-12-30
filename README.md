@@ -180,6 +180,28 @@ let marketvalue = try await carsxe.marketValue([
 
 ---
 
+### marketValueV1 — Legacy market value (v1)
+
+This is the legacy v1 endpoint (`GET /marketvalue`). It still works for existing integrations. For new code, use `marketValue` (v2), which also supports `state`, `mileage` and `condition`.
+
+> **Version note:** This method needs the next release after 2.0.1. With 2.0.1 and earlier, code that calls it does not compile.
+
+Required:
+
+- `vin`
+
+Optional:
+
+- `format` — keep the default, `json`. This SDK parses JSON, so `xml` fails
+
+Example:
+
+```swift
+let marketvalueV1 = try await carsxe.marketValueV1(["vin": "WBAFR7C57CC811956"])
+```
+
+---
+
 ### history — Retrieve vehicle history ([Vehicle History](https://carsxe.com/vehicle-history))
 
 Required:

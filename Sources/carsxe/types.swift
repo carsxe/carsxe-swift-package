@@ -47,6 +47,12 @@ public struct APIEndpoints {
         optional: ["state"]
     )
     
+    /// Legacy v1 endpoint
+    public static let marketValueV1 = EndpointParams(
+        required: ["vin"],
+        optional: ["format"]
+    )
+
     public static let history = EndpointParams(
         required: ["vin"]
     )

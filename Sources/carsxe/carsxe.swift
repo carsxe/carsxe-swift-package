@@ -207,6 +207,15 @@ public final class CarsXE {
         return try await fetch(url: url)
     }
 
+    /// Get market value from the legacy v1 endpoint. Use `marketValue` (v2) for new code.
+    /// Required: vin
+    /// Optional: format (keep the default, json, because this method parses JSON)
+    public func marketValueV1(_ params: [String: String]) async throws -> [String: Any] {
+        try checkRequired(APIEndpoints.marketValueV1, in: params)
+        let url = try buildURL(endpoint: "marketvalue", params: params)
+        return try await fetch(url: url)
+    }
+
     /// Get vehicle history
     /// Required: vin
     public func history(_ params: [String: String]) async throws -> [String: Any] {
