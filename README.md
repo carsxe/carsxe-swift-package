@@ -184,7 +184,7 @@ let marketvalue = try await carsxe.marketValue([
 
 This is the legacy v1 endpoint (`GET /marketvalue`). It still works for existing integrations. For new code, use `marketValue` (v2), which also supports `state`, `mileage` and `condition`.
 
-> **Version note:** This method needs the next release after 2.0.1. With 2.0.1 and earlier, code that calls it does not compile.
+> **Note:** This method is not in every release. In a release without it, code that calls it does not compile. To upgrade, use the newest release on [GitHub](https://github.com/carsxe/carsxe-swift-package/tags). If it is still missing, it is not published yet.
 
 Required:
 
@@ -413,7 +413,7 @@ let variants = try await carsxe.ymmOptions([
 
 ---
 
-> **Version note:** The 14 methods below, from `recallsCampaigns` to `watchlistEvents`, need the next release after 2.0.1. With 2.0.1 and earlier, code that calls them does not compile.
+> **Note:** The 14 methods below, from `recallsCampaigns` to `watchlistEvents`, are not in every release. In a release without them, code that calls them does not compile. To upgrade, use the newest release on [GitHub](https://github.com/carsxe/carsxe-swift-package/tags). If they are still missing, they are not published yet.
 
 ### recallsCampaigns — Look up a manufacturer [recall campaign](https://carsxe.com/recalls-campaigns) code
 
